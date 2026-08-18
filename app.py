@@ -3,13 +3,11 @@ import pandas as pd
 import os
 from collections import Counter
 
-
 # =========================================================
 # FLASK APP
 # =========================================================
 
 app = Flask(__name__)
-
 
 # =========================================================
 # PATHS
@@ -17,10 +15,11 @@ app = Flask(__name__)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DATA_DIR = os.path.join(BASE_DIR, "data")
+# IMPORTANT: GitHub/Render Linux is case-sensitive.
+# Folder name in the project is "Data" with capital D.
+DATA_DIR = os.path.join(BASE_DIR, "Data")
 
 CSV_FILE = os.path.join(DATA_DIR, "medicines.csv")
-
 
 # =========================================================
 # LOAD MEDICINES
@@ -38,31 +37,24 @@ def load_medicines():
 
             return []
 
-
         df = pd.read_csv(
             CSV_FILE,
             encoding="utf-8",
             on_bad_lines="skip"
         )
 
-
         df = df.fillna("")
 
-
         # Convert every value to string
-        # so Jinja does not receive undefined values
         for column in df.columns:
 
             df[column] = df[column].astype(str)
-
 
         medicines = df.to_dict(
             orient="records"
         )
 
-
         return medicines
-
 
     except Exception as e:
 
@@ -110,7 +102,6 @@ def medicine_detail(medicine_name):
 
     medicines = load_medicines()
 
-
     search_name = (
         medicine_name
         .replace("-", " ")
@@ -118,12 +109,9 @@ def medicine_detail(medicine_name):
         .lower()
     )
 
-
     found_medicine = None
 
-
     for medicine in medicines:
-
 
         generic_name = str(
             medicine.get(
@@ -132,7 +120,6 @@ def medicine_detail(medicine_name):
             )
         ).strip().lower()
 
-
         brand_examples = str(
             medicine.get(
                 "brand_examples",
@@ -140,26 +127,17 @@ def medicine_detail(medicine_name):
             )
         ).strip().lower()
 
-
-        # Generic name
         if search_name == generic_name:
 
             found_medicine = medicine
 
             break
 
-
-        # Brand names
         brands = [
-
             brand.strip()
-
             for brand in brand_examples.split(";")
-
             if brand.strip()
-
         ]
-
 
         if search_name in brands:
 
@@ -167,19 +145,12 @@ def medicine_detail(medicine_name):
 
             break
 
-
-    # -----------------------------------------------------
-    # IMPORTANT:
-    # Filename is medicine_detail.html
-    # -----------------------------------------------------
-
     if found_medicine is None:
 
         return render_template(
             "medicine_detail.html",
             medicine=None
         ), 404
-
 
     return render_template(
         "medicine_detail.html",
@@ -220,22 +191,11 @@ def dashboard():
 
     medicines = load_medicines()
 
-
-    # -----------------------------------------------------
-    # TOTAL MEDICINES
-    # -----------------------------------------------------
-
     total_medicines = len(
         medicines
     )
 
-
-    # -----------------------------------------------------
-    # CATEGORY COUNTS
-    # -----------------------------------------------------
-
     category_counter = Counter()
-
 
     for medicine in medicines:
 
@@ -246,26 +206,18 @@ def dashboard():
             )
         ).strip()
 
-
         if category:
 
             category_counter[
                 category
             ] += 1
 
-
     top_categories = (
         category_counter
         .most_common(10)
     )
 
-
-    # -----------------------------------------------------
-    # ADR COUNTS
-    # -----------------------------------------------------
-
     adr_counter = Counter()
-
 
     for medicine in medicines:
 
@@ -276,20 +228,15 @@ def dashboard():
             )
         ).strip()
 
-
         if not adr_text:
 
             continue
 
-
-        # Supports semicolon-separated ADRs
         adrs = adr_text.split(";")
-
 
         for adr_name in adrs:
 
             adr_name = adr_name.strip()
-
 
             if adr_name:
 
@@ -297,56 +244,30 @@ def dashboard():
                     adr_name
                 ] += 1
 
-
     top_adrs = (
         adr_counter
         .most_common(10)
     )
 
-
-    # -----------------------------------------------------
-    # CHART DATA
-    # -----------------------------------------------------
-
     category_labels = [
-
         item[0]
-
         for item in top_categories
-
     ]
-
 
     category_values = [
-
         item[1]
-
         for item in top_categories
-
     ]
-
 
     adr_labels = [
-
         item[0]
-
         for item in top_adrs
-
     ]
-
 
     adr_values = [
-
         item[1]
-
         for item in top_adrs
-
     ]
-
-
-    # -----------------------------------------------------
-    # DASHBOARD
-    # -----------------------------------------------------
 
     return render_template(
 
@@ -397,9 +318,7 @@ def search_medicines():
         ""
     ).strip().lower()
 
-
     medicines = load_medicines()
-
 
     if not query:
 
@@ -407,12 +326,9 @@ def search_medicines():
             medicines
         )
 
-
     results = []
 
-
     for medicine in medicines:
-
 
         searchable_text = " ".join([
 
@@ -467,13 +383,11 @@ def search_medicines():
 
         ]).lower()
 
-
         if query in searchable_text:
 
             results.append(
                 medicine
             )
-
 
     return jsonify(
         results
@@ -495,16 +409,10 @@ def adr_analyzer():
         ""
     ).strip().lower()
 
-
     symptom = request.args.get(
         "symptom",
         ""
     ).strip().lower()
-
-
-    # -----------------------------------------------------
-    # Medicine required
-    # -----------------------------------------------------
 
     if not medicine_name:
 
@@ -517,19 +425,11 @@ def adr_analyzer():
 
         }), 400
 
-
     medicines = load_medicines()
-
 
     medicine = None
 
-
-    # -----------------------------------------------------
-    # Find medicine
-    # -----------------------------------------------------
-
     for item in medicines:
-
 
         generic_name = str(
             item.get(
@@ -538,7 +438,6 @@ def adr_analyzer():
             )
         ).strip().lower()
 
-
         brand_names = str(
             item.get(
                 "brand_examples",
@@ -546,13 +445,11 @@ def adr_analyzer():
             )
         ).strip().lower()
 
-
         if medicine_name == generic_name:
 
             medicine = item
 
             break
-
 
         brands = [
 
@@ -564,17 +461,11 @@ def adr_analyzer():
 
         ]
 
-
         if medicine_name in brands:
 
             medicine = item
 
             break
-
-
-    # -----------------------------------------------------
-    # Not found
-    # -----------------------------------------------------
 
     if medicine is None:
 
@@ -587,18 +478,12 @@ def adr_analyzer():
 
         }), 404
 
-
-    # -----------------------------------------------------
-    # ADR DATA
-    # -----------------------------------------------------
-
     adrs_text = str(
         medicine.get(
             "common_adrs",
             ""
         )
     ).strip()
-
 
     adr_list = [
 
@@ -610,15 +495,9 @@ def adr_analyzer():
 
     ]
 
-
-    # -----------------------------------------------------
-    # Symptom matching
-    # -----------------------------------------------------
-
     possible_adr = False
 
     matched_adrs = []
-
 
     if symptom:
 
@@ -626,13 +505,9 @@ def adr_analyzer():
 
             adr_lower = adr.lower()
 
-
             if (
-
                 symptom in adr_lower
-
                 or adr_lower in symptom
-
             ):
 
                 possible_adr = True
@@ -640,11 +515,6 @@ def adr_analyzer():
                 matched_adrs.append(
                     adr
                 )
-
-
-    # -----------------------------------------------------
-    # Message
-    # -----------------------------------------------------
 
     if possible_adr:
 
@@ -667,11 +537,6 @@ def adr_analyzer():
             "a medicine-related reaction."
 
         )
-
-
-    # -----------------------------------------------------
-    # Result
-    # -----------------------------------------------------
 
     return jsonify({
 
@@ -740,7 +605,6 @@ def health_check():
 
     medicines = load_medicines()
 
-
     return jsonify({
 
         "status": "online",
@@ -806,11 +670,6 @@ if __name__ == "__main__":
     print("       PHARMA LENS STARTING...")
     print("----------------------------------------")
 
-
-    # -----------------------------------------------------
-    # DATA FOLDER
-    # -----------------------------------------------------
-
     if os.path.exists(DATA_DIR):
 
         print("✓ Data folder found")
@@ -826,23 +685,15 @@ if __name__ == "__main__":
 
         print("✓ Data folder created")
 
-
-    # -----------------------------------------------------
-    # CSV
-    # -----------------------------------------------------
-
     if os.path.exists(CSV_FILE):
 
         print("✓ medicines.csv found")
 
-
         medicines = load_medicines()
-
 
         print(
             f"✓ {len(medicines)} medicines loaded"
         )
-
 
     else:
 
@@ -856,7 +707,6 @@ if __name__ == "__main__":
             CSV_FILE
         )
 
-
     print("----------------------------------------")
 
     print(
@@ -868,7 +718,6 @@ if __name__ == "__main__":
     )
 
     print("----------------------------------------")
-
 
     app.run(
 
