@@ -1,0 +1,725 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Pharma Lens
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.dashboard {
+    max-width: 1150px;
+    margin: auto;
+    padding: 45px 25px;
+}
+
+.dashboard-header {
+    margin-bottom: 30px;
+}
+
+.dashboard-header h1 {
+    color: #0b5d5e;
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.dashboard-header p {
+    color: #666;
+}
+
+
+/* =========================
+   STAT CARDS
+========================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.stat-icon {
+    font-size: 30px;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #0b5d5e;
+    margin-top: 10px;
+}
+
+.stat-title {
+    color: #666;
+    margin-top: 5px;
+}
+
+
+/* =========================
+   QUICK ACCESS
+========================= */
+
+.quick-title {
+    color: #0b5d5e;
+    margin: 40px 0 20px;
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.quick-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.quick-card h3 {
+    color: #0b5d5e;
+    margin: 10px 0;
+}
+
+.quick-card p {
+    color: #666;
+    line-height: 1.5;
+}
+
+.quick-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 16px;
+    background: #0b5d5e;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+
+/* =========================
+   CHARTS
+========================= */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.chart-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.chart-card h2 {
+    color: #0b5d5e;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 320px;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* =========================
+   LISTS
+========================= */
+
+.list-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.list-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.list-card h2 {
+    color: #0b5d5e;
+    margin-bottom: 15px;
+}
+
+.list-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+
+.list-name {
+    color: #333;
+}
+
+.list-count {
+    font-weight: bold;
+    color: #0b5d5e;
+}
+
+.empty-list {
+    color: #777;
+    padding: 10px 0;
+}
+
+
+/* =========================
+   NOTE
+========================= */
+
+.note {
+    margin-top: 30px;
+    background: #f0f5f5;
+    padding: 20px;
+    border-radius: 12px;
+    color: #666;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width: 850px) {
+
+    .stats,
+    .quick-grid,
+    .chart-grid,
+    .list-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media(max-width: 600px) {
+
+    .dashboard {
+        padding: 30px 15px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 30px;
+    }
+
+}
+
+</style>
+
+
+<div class="dashboard">
+
+
+    <!-- HEADER -->
+
+    <div class="dashboard-header">
+
+        <h1>
+            📊 Pharma Lens Dashboard
+        </h1>
+
+        <p>
+            Medicine intelligence and
+            pharmacovigilance overview
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         STATISTICS
+    ========================= -->
+
+    <div class="stats">
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                💊
+            </div>
+
+            <div class="stat-number">
+                {{ total_medicines }}
+            </div>
+
+            <div class="stat-title">
+                Medicines Available
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🏷️
+            </div>
+
+            <div class="stat-number">
+                {{ top_categories|length }}
+            </div>
+
+            <div class="stat-title">
+                Major Categories
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                ⚠️
+            </div>
+
+            <div class="stat-number">
+                {{ top_adrs|length }}
+            </div>
+
+            <div class="stat-title">
+                Common ADR Groups
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         QUICK ACCESS
+    ========================= -->
+
+    <h2 class="quick-title">
+        Quick Access
+    </h2>
+
+
+    <div class="quick-grid">
+
+
+        <div class="quick-card">
+
+            <div style="font-size:32px;">
+                💊
+            </div>
+
+            <h3>
+                Medicine Database
+            </h3>
+
+            <p>
+                Explore generic names, brands,
+                strengths, dosage forms, uses
+                and common ADRs.
+            </p>
+
+            <a
+                href="/medicines"
+                class="quick-btn"
+            >
+                Explore Medicines
+            </a>
+
+        </div>
+
+
+        <div class="quick-card">
+
+            <div style="font-size:32px;">
+                ⚠️
+            </div>
+
+            <h3>
+                ADR Analyzer
+            </h3>
+
+            <p>
+                Check whether a reported symptom
+                is listed as a common adverse
+                drug reaction.
+            </p>
+
+            <a
+                href="/adr"
+                class="quick-btn"
+            >
+                Open ADR Analyzer
+            </a>
+
+        </div>
+
+
+        <div class="quick-card">
+
+            <div style="font-size:32px;">
+                🔄
+            </div>
+
+            <h3>
+                Drug Interactions
+            </h3>
+
+            <p>
+                Check possible interactions
+                between medicines.
+            </p>
+
+            <a
+                href="/interactions"
+                class="quick-btn"
+            >
+                Check Interactions
+            </a>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         CHARTS
+    ========================= -->
+
+    <div class="chart-grid">
+
+
+        <div class="chart-card">
+
+            <h2>
+                Medicine Categories
+            </h2>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="categoryChart"
+                ></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <h2>
+                Common ADRs
+            </h2>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="adrChart"
+                ></canvas>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         TOP LISTS
+    ========================= -->
+
+    <div class="list-grid">
+
+
+        <div class="list-card">
+
+            <h2>
+                🏷️ Top Categories
+            </h2>
+
+
+            {% if top_categories %}
+
+                {% for category, count in top_categories %}
+
+                <div class="list-item">
+
+                    <span class="list-name">
+                        {{ category }}
+                    </span>
+
+                    <span class="list-count">
+                        {{ count }}
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-list">
+                    No category data available.
+                </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+        <div class="list-card">
+
+            <h2>
+                ⚠️ Common ADRs
+            </h2>
+
+
+            {% if top_adrs %}
+
+                {% for adr, count in top_adrs %}
+
+                <div class="list-item">
+
+                    <span class="list-name">
+                        {{ adr }}
+                    </span>
+
+                    <span class="list-count">
+                        {{ count }}
+                    </span>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-list">
+                    No ADR data available.
+                </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         NOTE
+    ========================= -->
+
+    <div class="note">
+
+        <strong>
+            Pharmacovigilance Note:
+        </strong>
+
+        Pharma Lens is an educational
+        pharmacovigilance project. ADR information
+        shown here is based on the current medicine
+        database and should not replace professional
+        clinical assessment.
+
+    </div>
+
+
+</div>
+
+
+<!-- =========================
+     CHART.JS
+========================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+/*
+    Flask data is safely converted
+    into JavaScript arrays.
+*/
+
+const categoryLabels =
+    {{ category_labels | default([], true) | tojson }};
+
+const categoryValues =
+    {{ category_values | default([], true) | tojson }};
+
+const adrLabels =
+    {{ adr_labels | default([], true) | tojson }};
+
+const adrValues =
+    {{ adr_values | default([], true) | tojson }};
+
+
+/* =========================
+   CATEGORY CHART
+========================= */
+
+const categoryCanvas =
+    document.getElementById(
+        "categoryChart"
+    );
+
+
+if (
+    categoryCanvas &&
+    categoryLabels.length > 0
+) {
+
+    new Chart(
+        categoryCanvas,
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels:
+                    categoryLabels,
+
+                datasets: [
+
+                    {
+
+                        label:
+                            "Medicines",
+
+                        data:
+                            categoryValues
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================
+   ADR CHART
+========================= */
+
+const adrCanvas =
+    document.getElementById(
+        "adrChart"
+    );
+
+
+if (
+    adrCanvas &&
+    adrLabels.length > 0
+) {
+
+    new Chart(
+        adrCanvas,
+        {
+
+            type: "doughnut",
+
+            data: {
+
+                labels:
+                    adrLabels,
+
+                datasets: [
+
+                    {
+
+                        label:
+                            "ADR Count",
+
+                        data:
+                            adrValues
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false
+
+            }
+
+        }
+    );
+
+}
+
+</script>
+
+{% endblock %}

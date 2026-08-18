@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}
+ADR Analyzer | Pharma Lens
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.adr-page {
+    max-width: 900px;
+    margin: auto;
+    padding: 45px 25px;
+}
+
+.adr-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.adr-header small {
+    color: #0b5d5e;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.adr-header h1 {
+    color: #0b5d5e;
+    font-size: 40px;
+    margin: 10px 0;
+}
+
+.adr-header p {
+    color: #666;
+    font-size: 17px;
+}
+
+.adr-card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+label {
+    display: block;
+    color: #0b5d5e;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #0b5d5e;
+}
+
+.check-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #0b5d5e;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.check-btn:hover {
+    background: #084849;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 12px;
+    background: #f4f8fb;
+}
+
+.result h2 {
+    color: #0b5d5e;
+    margin-bottom: 12px;
+}
+
+.result p {
+    color: #555;
+    line-height: 1.6;
+}
+
+.adr-list {
+    margin-top: 15px;
+    padding-left: 20px;
+}
+
+.adr-list li {
+    margin: 7px 0;
+    color: #444;
+}
+
+.warning {
+    margin-top: 20px;
+    padding: 16px;
+    background: #fff3cd;
+    border-radius: 8px;
+    color: #665000;
+    line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+
+    .adr-page {
+        padding: 30px 15px;
+    }
+
+    .adr-header h1 {
+        font-size: 32px;
+    }
+
+    .adr-card {
+        padding: 22px;
+    }
+
+}
+
+</style>
+
+
+<div class="adr-page">
+
+
+    <div class="adr-header">
+
+        <small>
+            PHARMACOVIGILANCE
+        </small>
+
+        <h1>
+            ⚠️ ADR Analyzer
+        </h1>
+
+        <p>
+            Check whether a reported symptom is
+            listed among the common adverse drug
+            reactions in the Pharma Lens database.
+        </p>
+
+    </div>
+
+
+    <div class="adr-card">
+
+
+        <label for="medicine">
+            Medicine
+        </label>
+
+        <input
+            type="text"
+            id="medicine"
+            placeholder="Example: Paracetamol"
+        >
+
+
+        <label for="symptom">
+            Reported Symptom
+        </label>
+
+        <input
+            type="text"
+            id="symptom"
+            placeholder="Example: nausea"
+        >
+
+
+        <button
+            class="check-btn"
+            onclick="checkADR()"
+        >
+            Analyze ADR
+        </button>
+
+
+        <div
+            class="result"
+            id="result"
+        >
+
+            <h2 id="resultTitle"></h2>
+
+            <p id="resultMessage"></p>
+
+            <ul
+                class="adr-list"
+                id="adrList"
+            ></ul>
+
+
+            <div class="warning">
+
+                <strong>
+                    Pharmacovigilance Note:
+                </strong>
+
+                This is an educational prototype.
+                The result does not establish causality
+                and should not replace professional
+                clinical assessment.
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+function checkADR() {
+
+    const medicine =
+        document
+            .getElementById("medicine")
+            .value
+            .trim();
+
+    const symptom =
+        document
+            .getElementById("symptom")
+            .value
+            .trim();
+
+
+    const result =
+        document.getElementById("result");
+
+    const resultTitle =
+        document.getElementById("resultTitle");
+
+    const resultMessage =
+        document.getElementById("resultMessage");
+
+    const adrList =
+        document.getElementById("adrList");
+
+
+    result.style.display = "block";
+
+    adrList.innerHTML = "";
+
+
+    if (!medicine) {
+
+        resultTitle.innerText =
+            "Medicine required";
+
+        resultMessage.innerText =
+            "Please enter a medicine name.";
+
+        return;
+
+    }
+
+
+    fetch(
+        "/api/adr?medicine="
+        + encodeURIComponent(medicine)
+        + "&symptom="
+        + encodeURIComponent(symptom)
+    )
+
+    .then(function(response) {
+
+        return response.json();
+
+    })
+
+    .then(function(data) {
+
+
+        if (!data.success) {
+
+            resultTitle.innerText =
+                "Medicine not found";
+
+            resultMessage.innerText =
+                data.message || "Unable to analyze.";
+
+            return;
+
+        }
+
+
+        if (data.possible_adr) {
+
+            resultTitle.innerText =
+                "⚠️ Possible ADR Match";
+
+        }
+
+        else {
+
+            resultTitle.innerText =
+                "✓ No ADR Match Found";
+
+        }
+
+
+        resultMessage.innerText =
+            data.message;
+
+
+        if (
+            data.matched_adrs &&
+            data.matched_adrs.length > 0
+        ) {
+
+
+            data.matched_adrs.forEach(
+                function(adr) {
+
+                    const li =
+                        document.createElement("li");
+
+                    li.textContent = adr;
+
+                    adrList.appendChild(li);
+
+                }
+            );
+
+        }
+
+        else if (
+            data.common_adrs &&
+            data.common_adrs.length > 0
+        ) {
+
+
+            const heading =
+                document.createElement("li");
+
+            heading.innerHTML =
+                "<strong>Common ADRs:</strong>";
+
+            adrList.appendChild(heading);
+
+
+            data.common_adrs.forEach(
+                function(adr) {
+
+                    const li =
+                        document.createElement("li");
+
+                    li.textContent = adr;
+
+                    adrList.appendChild(li);
+
+                }
+            );
+
+        }
+
+
+    })
+
+    .catch(function() {
+
+        resultTitle.innerText =
+            "Error";
+
+        resultMessage.innerText =
+            "Unable to connect to the Pharma Lens server.";
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

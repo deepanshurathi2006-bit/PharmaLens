@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+
+{% block title %}
+Pharma Lens | Home
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.home {
+    max-width: 1150px;
+    margin: auto;
+    padding: 55px 25px;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    background: white;
+    padding: 55px 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+.hero-badge {
+    display: inline-block;
+    color: #0b5d5e;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.hero h1 {
+    color: #0b5d5e;
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    color: #666;
+    font-size: 18px;
+    line-height: 1.6;
+    max-width: 750px;
+    margin: auto;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+.hero-buttons {
+    margin-top: 28px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background: #0b5d5e;
+    color: white;
+}
+
+.btn-secondary {
+    background: #e8f2f2;
+    color: #0b5d5e;
+}
+
+
+/* =========================
+   FEATURES
+========================= */
+
+.section-title {
+    color: #0b5d5e;
+    text-align: center;
+    margin: 45px 0 25px;
+    font-size: 28px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+}
+
+.feature-icon {
+    font-size: 34px;
+}
+
+.feature-card h3 {
+    color: #0b5d5e;
+    margin: 12px 0 8px;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.5;
+}
+
+
+/* =========================
+   SEARCH
+========================= */
+
+.search-box {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    margin-top: 30px;
+}
+
+.search-box h2 {
+    color: #0b5d5e;
+    margin-bottom: 15px;
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.search-row input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.search-row button {
+    padding: 14px 22px;
+    background: #0b5d5e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* =========================
+   RESULT
+========================= */
+
+.search-results {
+    margin-top: 20px;
+    display: none;
+}
+
+.search-result {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.search-result:last-child {
+    border-bottom: none;
+}
+
+.search-result a {
+    color: #0b5d5e;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.search-result p {
+    color: #666;
+    margin-top: 5px;
+}
+
+
+/* =========================
+   NOTE
+========================= */
+
+.note {
+    margin-top: 35px;
+    padding: 20px;
+    background: #f0f5f5;
+    border-radius: 12px;
+    color: #666;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width: 900px) {
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media(max-width: 600px) {
+
+    .home {
+        padding: 30px 15px;
+    }
+
+    .hero {
+        padding: 40px 20px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-row {
+        flex-direction: column;
+    }
+
+}
+
+</style>
+
+
+<div class="home">
+
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-badge">
+            PHARMACOVIGILANCE PROJECT
+        </div>
+
+        <h1>
+            🔬 Pharma Lens
+        </h1>
+
+        <p>
+            A smart pharmaceutical information platform
+            for exploring medicines, adverse drug reactions,
+            drug interactions and medicine-related information.
+        </p>
+
+
+        <div class="hero-buttons">
+
+            <a
+                href="/medicines"
+                class="btn btn-primary"
+            >
+                Explore Medicines
+            </a>
+
+
+            <a
+                href="/dashboard"
+                class="btn btn-secondary"
+            >
+                View Dashboard
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- FEATURES -->
+
+    <h2 class="section-title">
+        What Pharma Lens Offers
+    </h2>
+
+
+    <div class="feature-grid">
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                💊
+            </div>
+
+            <h3>
+                Medicine Database
+            </h3>
+
+            <p>
+                Explore generic names, brands,
+                strengths, dosage forms, categories
+                and uses.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                ⚠️
+            </div>
+
+            <h3>
+                ADR Analyzer
+            </h3>
+
+            <p>
+                Check whether a reported symptom
+                appears among the common ADRs
+                in the database.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                🔄
+            </div>
+
+            <h3>
+                Drug Interactions
+            </h3>
+
+            <p>
+                Check possible interactions
+                between selected medicine pairs.
+            </p>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                📊
+            </div>
+
+            <h3>
+                Dashboard
+            </h3>
+
+            <p>
+                View medicine statistics,
+                categories and common ADR groups.
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- QUICK SEARCH -->
+
+    <div class="search-box">
+
+        <h2>
+            🔎 Quick Medicine Search
+        </h2>
+
+
+        <div class="search-row">
+
+            <input
+                type="text"
+                id="homeSearch"
+                placeholder="Search medicine, brand, category or use..."
+            >
+
+
+            <button
+                onclick="searchMedicine()"
+            >
+                Search
+            </button>
+
+        </div>
+
+
+        <div
+            class="search-results"
+            id="searchResults"
+        ></div>
+
+    </div>
+
+
+    <!-- NOTE -->
+
+    <div class="note">
+
+        <strong>
+            Pharmacovigilance Note:
+        </strong>
+
+        Pharma Lens is an educational prototype.
+        Information displayed by the platform should
+        not replace professional clinical references,
+        prescribing information or advice from a
+        qualified healthcare professional.
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+function searchMedicine() {
+
+    const query =
+        document
+            .getElementById("homeSearch")
+            .value
+            .trim();
+
+
+    const resultsBox =
+        document.getElementById("searchResults");
+
+
+    if (!query) {
+
+        resultsBox.style.display = "none";
+
+        resultsBox.innerHTML = "";
+
+        return;
+
+    }
+
+
+    fetch(
+        "/api/search?q="
+        + encodeURIComponent(query)
+    )
+
+    .then(function(response) {
+
+        return response.json();
+
+    })
+
+    .then(function(data) {
+
+        resultsBox.style.display = "block";
+
+
+        if (!data || data.length === 0) {
+
+            resultsBox.innerHTML =
+                "<p>No medicines found.</p>";
+
+            return;
+
+        }
+
+
+        let html = "";
+
+
+        data.slice(0, 10).forEach(
+            function(medicine) {
+
+
+                const generic =
+                    medicine.generic_name || "";
+
+
+                const category =
+                    medicine.category || "";
+
+
+                const slug =
+                    generic
+                        .toLowerCase()
+                        .replace(/\s+/g, "-");
+
+
+                html += `
+
+                    <div class="search-result">
+
+                        <a href="/medicine/${slug}">
+
+                            ${generic}
+
+                        </a>
+
+                        <p>
+
+                            ${category}
+
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+        resultsBox.innerHTML = html;
+
+    })
+
+    .catch(function() {
+
+        resultsBox.style.display = "block";
+
+        resultsBox.innerHTML =
+            "<p>Unable to search medicines.</p>";
+
+    });
+
+}
+
+
+document
+    .getElementById("homeSearch")
+    .addEventListener(
+        "keypress",
+        function(event) {
+
+            if (event.key === "Enter") {
+
+                searchMedicine();
+
+            }
+
+        }
+    );
+
+</script>
+
+{% endblock %}

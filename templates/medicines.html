@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+
+{% block title %}
+Medicines | Pharma Lens
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.medicine-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 45px 25px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    color: #0b5d5e;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #666;
+    font-size: 17px;
+}
+
+.search-panel {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin-bottom: 30px;
+}
+
+.search-row {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 15px;
+}
+
+.search-input,
+.category-filter {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search-input:focus,
+.category-filter:focus {
+    border-color: #0b5d5e;
+}
+
+.result-count {
+    margin-bottom: 20px;
+    color: #555;
+    font-weight: bold;
+}
+
+.medicine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.medicine-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    transition: 0.2s;
+}
+
+.medicine-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.11);
+}
+
+.medicine-name {
+    color: #0b5d5e;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.medicine-brand {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.info-line {
+    margin: 7px 0;
+    color: #444;
+    line-height: 1.4;
+}
+
+.info-line strong {
+    color: #17202a;
+}
+
+.view-btn {
+    display: block;
+    text-align: center;
+    margin-top: 17px;
+    padding: 11px;
+    background: #0b5d5e;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.view-btn:hover {
+    background: #084849;
+}
+
+.no-results {
+    display: none;
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    color: #666;
+}
+
+@media(max-width: 900px) {
+
+    .medicine-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media(max-width: 650px) {
+
+    .medicine-page {
+        padding: 30px 15px;
+    }
+
+    .search-row {
+        grid-template-columns: 1fr;
+    }
+
+    .medicine-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+
+<div class="medicine-page">
+
+
+    <div class="page-header">
+
+        <h1>
+            💊 Medicine Database
+        </h1>
+
+        <p>
+            Explore generic names, brands, strengths,
+            dosage forms, uses and common adverse reactions.
+        </p>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <div class="search-panel">
+
+        <div class="search-row">
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search medicine, brand, category or use..."
+            >
+
+            <select
+                id="categoryFilter"
+                class="category-filter"
+            >
+
+                <option value="">
+                    All Categories
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- COUNT -->
+
+    <div
+        class="result-count"
+        id="resultCount"
+    >
+        Loading medicines...
+    </div>
+
+
+    <!-- MEDICINES -->
+
+    <div
+        class="medicine-grid"
+        id="medicineGrid"
+    >
+
+        {% for medicine in medicines %}
+
+        <div
+            class="medicine-card"
+
+            data-generic="{{ medicine.generic_name | default('', true) | lower }}"
+
+            data-brand="{{ medicine.brand_examples | default('', true) | lower }}"
+
+            data-category="{{ medicine.category | default('', true) | lower }}"
+
+            data-uses="{{ medicine.uses | default('', true) | lower }}"
+        >
+
+
+            <div class="medicine-name">
+
+                {{ medicine.generic_name }}
+
+            </div>
+
+
+            <div class="medicine-brand">
+
+                {{ medicine.brand_examples }}
+
+            </div>
+
+
+            <div class="info-line">
+
+                <strong>
+                    Strength:
+                </strong>
+
+                {{ medicine.strength }}
+
+            </div>
+
+
+            <div class="info-line">
+
+                <strong>
+                    Form:
+                </strong>
+
+                {{ medicine.dosage_form }}
+
+            </div>
+
+
+            <div class="info-line">
+
+                <strong>
+                    Category:
+                </strong>
+
+                {{ medicine.category }}
+
+            </div>
+
+
+            <div class="info-line">
+
+                <strong>
+                    Uses:
+                </strong>
+
+                {{ medicine.uses }}
+
+            </div>
+
+
+            <!-- IMPORTANT:
+                 Flask route is medicine_detail
+                 Template filename is medicine_detail.html
+            -->
+
+            <a
+                href="{{ url_for('medicine_detail', medicine_name=medicine.generic_name | lower | replace(' ', '-')) }}"
+                class="view-btn"
+            >
+                View Details
+            </a>
+
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- NO RESULTS -->
+
+    <div
+        class="no-results"
+        id="noResults"
+    >
+
+        <h2>
+            🔍 No medicines found
+        </h2>
+
+        <p>
+            Try another medicine name,
+            brand or category.
+        </p>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const searchInput =
+    document.getElementById("searchInput");
+
+const categoryFilter =
+    document.getElementById("categoryFilter");
+
+const cards =
+    document.querySelectorAll(".medicine-card");
+
+const resultCount =
+    document.getElementById("resultCount");
+
+const noResults =
+    document.getElementById("noResults");
+
+
+/* =====================================================
+   LOAD CATEGORIES
+===================================================== */
+
+function loadCategories() {
+
+    const categories = new Set();
+
+
+    cards.forEach(function(card) {
+
+        const category =
+            card.dataset.category || "";
+
+
+        if (category) {
+
+            categories.add(category);
+
+        }
+
+    });
+
+
+    Array.from(categories)
+        .sort()
+        .forEach(function(category) {
+
+            const option =
+                document.createElement("option");
+
+
+            option.value =
+                category;
+
+
+            option.textContent =
+                category.charAt(0).toUpperCase()
+                + category.slice(1);
+
+
+            categoryFilter.appendChild(
+                option
+            );
+
+        });
+
+}
+
+
+/* =====================================================
+   FILTER
+===================================================== */
+
+function filterMedicines() {
+
+    const search =
+        searchInput.value
+            .trim()
+            .toLowerCase();
+
+
+    const category =
+        categoryFilter.value
+            .trim()
+            .toLowerCase();
+
+
+    let visibleCount = 0;
+
+
+    cards.forEach(function(card) {
+
+        const generic =
+            card.dataset.generic || "";
+
+
+        const brand =
+            card.dataset.brand || "";
+
+
+        const cardCategory =
+            card.dataset.category || "";
+
+
+        const uses =
+            card.dataset.uses || "";
+
+
+        const matchesSearch =
+
+            !search
+
+            ||
+
+            generic.includes(search)
+
+            ||
+
+            brand.includes(search)
+
+            ||
+
+            cardCategory.includes(search)
+
+            ||
+
+            uses.includes(search);
+
+
+        const matchesCategory =
+
+            !category
+
+            ||
+
+            cardCategory === category;
+
+
+        if (
+            matchesSearch &&
+            matchesCategory
+        ) {
+
+            card.style.display = "";
+
+            visibleCount++;
+
+        }
+
+        else {
+
+            card.style.display = "none";
+
+        }
+
+    });
+
+
+    resultCount.textContent =
+        "Showing "
+        + visibleCount
+        + " of "
+        + cards.length
+        + " medicines";
+
+
+    if (visibleCount === 0) {
+
+        noResults.style.display =
+            "block";
+
+    }
+
+    else {
+
+        noResults.style.display =
+            "none";
+
+    }
+
+}
+
+
+/* =====================================================
+   EVENTS
+===================================================== */
+
+searchInput.addEventListener(
+    "input",
+    filterMedicines
+);
+
+
+categoryFilter.addEventListener(
+    "change",
+    filterMedicines
+);
+
+
+/* =====================================================
+   INITIALIZE
+===================================================== */
+
+loadCategories();
+
+filterMedicines();
+
+</script>
+
+{% endblock %}

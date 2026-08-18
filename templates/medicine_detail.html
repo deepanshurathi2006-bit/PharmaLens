@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if medicine %}
+{{ medicine.generic_name }} | Pharma Lens
+{% else %}
+Medicine Not Found | Pharma Lens
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+.detail-page {
+    max-width: 950px;
+    margin: auto;
+    padding: 45px 25px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 25px;
+    color: #0b5d5e;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.detail-card {
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.detail-header {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 25px;
+    margin-bottom: 25px;
+}
+
+.detail-header h1 {
+    color: #0b5d5e;
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.brand {
+    color: #777;
+    font-size: 17px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.info-box {
+    background: #f4f8fb;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.info-box h3 {
+    color: #0b5d5e;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.info-box p {
+    color: #444;
+    line-height: 1.5;
+}
+
+.full-box {
+    grid-column: 1 / -1;
+}
+
+.warning {
+    margin-top: 25px;
+    padding: 18px;
+    background: #fff3cd;
+    border-radius: 10px;
+    color: #665000;
+    line-height: 1.5;
+}
+
+.action-row {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: inline-block;
+    padding: 12px 18px;
+    background: #0b5d5e;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.secondary-btn {
+    background: #e8f2f2;
+    color: #0b5d5e;
+}
+
+.not-found {
+    background: white;
+    padding: 45px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.not-found h1 {
+    color: #0b5d5e;
+    margin-bottom: 12px;
+}
+
+.not-found p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+@media(max-width: 650px) {
+
+    .detail-page {
+        padding: 30px 15px;
+    }
+
+    .detail-card {
+        padding: 25px 18px;
+    }
+
+    .detail-header h1 {
+        font-size: 30px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-box {
+        grid-column: auto;
+    }
+
+}
+
+</style>
+
+
+<div class="detail-page">
+
+
+{% if medicine %}
+
+
+    <a
+        href="/medicines"
+        class="back-link"
+    >
+        ← Back to Medicines
+    </a>
+
+
+    <div class="detail-card">
+
+
+        <!-- HEADER -->
+
+        <div class="detail-header">
+
+            <h1>
+                💊 {{ medicine.generic_name }}
+            </h1>
+
+            <div class="brand">
+
+                Brand examples:
+                {{ medicine.brand_examples }}
+
+            </div>
+
+        </div>
+
+
+        <!-- INFORMATION -->
+
+        <div class="info-grid">
+
+
+            <div class="info-box">
+
+                <h3>
+                    Strength
+                </h3>
+
+                <p>
+                    {{ medicine.strength }}
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <h3>
+                    Dosage Form
+                </h3>
+
+                <p>
+                    {{ medicine.dosage_form }}
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <h3>
+                    Category
+                </h3>
+
+                <p>
+                    {{ medicine.category }}
+                </p>
+
+            </div>
+
+
+            <div class="info-box">
+
+                <h3>
+                    Common ADRs
+                </h3>
+
+                <p>
+                    {{ medicine.common_adrs }}
+                </p>
+
+            </div>
+
+
+            <div class="info-box full-box">
+
+                <h3>
+                    Uses
+                </h3>
+
+                <p>
+                    {{ medicine.uses }}
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- WARNING -->
+
+        <div class="warning">
+
+            <strong>
+                Pharmacovigilance Note:
+            </strong>
+
+            This information is provided for
+            educational purposes. It should not
+            replace professional clinical references,
+            prescribing information or advice from a
+            qualified healthcare professional.
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="action-row">
+
+
+            <a
+                href="/medicines"
+                class="action-btn secondary-btn"
+            >
+                ← All Medicines
+            </a>
+
+
+            <a
+                href="/adr"
+                class="action-btn"
+            >
+                Check ADR
+            </a>
+
+
+            <a
+                href="/interactions"
+                class="action-btn"
+            >
+                Check Interaction
+            </a>
+
+
+        </div>
+
+
+    </div>
+
+
+{% else %}
+
+
+    <div class="not-found">
+
+        <h1>
+            🔍 Medicine Not Found
+        </h1>
+
+        <p>
+            The requested medicine was not found
+            in the current medicine database.
+        </p>
+
+
+        <a
+            href="/medicines"
+            class="action-btn"
+        >
+            Back to Medicines
+        </a>
+
+    </div>
+
+
+{% endif %}
+
+
+</div>
+
+{% endblock %}
